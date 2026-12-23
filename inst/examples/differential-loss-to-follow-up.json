@@ -1,0 +1,97 @@
+{
+  "shinydag": 2,
+  "title": "Differential Loss to Follow-Up",
+  "description": "This depicts <em>differential loss to follow up<\/em>, where patients may be censored (C) depending on their value of L.",
+  "arrow": "stealth",
+  "font": "sans",
+  "padding": 0,
+  "exposure": "n2",
+  "outcome": "n4",
+  "adjusted": ["n3"],
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "L",
+      "x": 4,
+      "y": 6,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n2",
+      "name": "E",
+      "x": 6,
+      "y": 6,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n3",
+      "name": "C",
+      "x": 8,
+      "y": 6,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n4",
+      "name": "D",
+      "x": 10,
+      "y": 6,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n5",
+      "name": "U",
+      "x": 4,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n5",
+      "to": "n1",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n5",
+      "to": "n4",
+      "angle": -30,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n1",
+      "to": "n3",
+      "angle": -30,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    }
+  ]
+}

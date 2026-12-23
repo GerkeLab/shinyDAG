@@ -1,0 +1,61 @@
+{
+  "shinydag": 2,
+  "title": "Classic Confounding",
+  "description": "This depicts <em>classic confounding<\/em>, where a confounder C is a common cause of exposure (E) and outcome (Y).",
+  "arrow": "stealth",
+  "font": "sans",
+  "padding": 0,
+  "exposure": "n2",
+  "outcome": "n3",
+  "adjusted": [],
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "C",
+      "x": 4,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n2",
+      "name": "E",
+      "x": 6,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n3",
+      "name": "Y",
+      "x": 8,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n3",
+      "angle": 45,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    }
+  ]
+}

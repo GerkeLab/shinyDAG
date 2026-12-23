@@ -1,0 +1,31 @@
+Package: shinyDAG
+Title: Draw and Analyze Causal Diagrams in a Shiny App
+Version: 1.0.0.9000
+Authors@R: c(
+    person("Jordan", "Creed", role = "aut"),
+    person("Garrick", "Aden-Buie", role = "aut"),
+    person("Travis", "Gerke", , "travisgerke@gmail.com", role = c("aut", "cre"))
+  )
+Description: A 'shiny' app for sketching directed acyclic graphs (DAGs),
+    exporting them as publication-quality 'TikZ' figures, and checking
+    adjustment sets and open paths with 'dagitty'. The app runs locally
+    from R or as a static 'shinylive' site with no server.
+License: MIT + file LICENSE
+URL: https://github.com/GerkeLab/shinyDAG
+BugReports: https://github.com/GerkeLab/shinyDAG/issues
+Depends: 
+    R (>= 4.1.0)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests: 
+    testthat (>= 3.0.0),
+    tinytex,
+    withr
+Config/testthat/edition: 3
+Imports: 
+    bslib (>= 0.9.0),
+    dagitty,
+    htmltools,
+    jsonlite,
+    shiny (>= 1.10.0)
+Config/roxygen2/version: 8.1.0

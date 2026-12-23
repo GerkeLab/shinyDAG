@@ -10,6 +10,8 @@ www/errors/*
 
 # Directories that start with _
 _*/
+# ...except testthat snapshots, which the tests compare against
+!tests/testthat/_snaps/
 
 ## https://github.com/github/gitignore/blob/master/R.gitignore
 # History files

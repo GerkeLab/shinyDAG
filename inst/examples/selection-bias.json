@@ -1,0 +1,61 @@
+{
+  "shinydag": 2,
+  "title": "Selection Bias",
+  "description": "This depicts classic <em>selection bias<\/em>, where C denotes criteria under which the data are observed which, in turn, is a downstream consequence of exposure (E) and outcome (D).",
+  "arrow": "stealth",
+  "font": "sans",
+  "padding": 0,
+  "exposure": "n1",
+  "outcome": "n2",
+  "adjusted": ["n3"],
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "E",
+      "x": 4,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n2",
+      "name": "D",
+      "x": 6,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n3",
+      "name": "C",
+      "x": 8,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n3",
+      "angle": 30,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    }
+  ]
+}
