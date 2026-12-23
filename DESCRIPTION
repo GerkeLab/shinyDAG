@@ -27,5 +27,7 @@ Imports:
     dagitty,
     htmltools,
     jsonlite,
-    shiny (>= 1.10.0)
+    shiny (>= 1.10.0),
+    stats,
+    utils
 Config/roxygen2/version: 8.1.0

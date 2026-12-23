@@ -37,6 +37,7 @@
     Output
       library(dagitty)
       library(ggdag)
+      library(ggplot2)
       
       dag <- dagitty('dag {
         "E" [exposure,pos="0,0"]
@@ -52,5 +53,9 @@
       # Minimal sufficient adjustment sets for the effect of the exposure on the outcome
       adjustmentSets(dag)
       
-      ggdag_status(dag) + theme_dag()
+      # dagitty measures y downward and ggplot2 upward, so the y axis is reversed
+      # to draw the DAG the way it was sketched.
+      ggdag_status(dag) +
+        theme_dag() +
+        scale_y_reverse(expand = expansion(c(0.2, 0.2)))
 

@@ -1,0 +1,133 @@
+// Role colours carry over from shinyDAG 1.0.
+$shinydag-select: #d3751c;
+$shinydag-exposure: #418c7a;
+$shinydag-outcome: #ba2d0b;
+$shinydag-adjusted: #1c2d3f;
+
+.shinydag-pad {
+  position: relative;
+  user-select: none;
+  outline: none;
+
+  &:focus-visible .shinydag-pad-svg {
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba($primary, 0.25);
+  }
+}
+
+.shinydag-pad-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  // Without this a touch drag scrolls the page instead of moving a node.
+  touch-action: none;
+  background: $white;
+  border: 1px solid $border-color;
+  border-radius: $border-radius;
+
+  .dot { fill: #d5dade; }
+  .hint { fill: $gray-600; font-size: 24px; pointer-events: none; }
+
+  .node {
+    cursor: grab;
+    rect { fill: $white; stroke: #c3c9cf; stroke-width: 1.5; }
+    text { fill: $gray-900; font-size: 24px; pointer-events: none; }
+    &.exposure rect { fill: mix($shinydag-exposure, $white, 14%); stroke: $shinydag-exposure; }
+    &.exposure text { fill: darken($shinydag-exposure, 12%); }
+    &.outcome rect { fill: mix($shinydag-outcome, $white, 10%); stroke: $shinydag-outcome; }
+    &.outcome text { fill: darken($shinydag-outcome, 5%); }
+    &.adjusted rect { stroke: $shinydag-adjusted; stroke-width: 2.5; }
+    &.selected rect { stroke: $shinydag-select; stroke-width: 3; }
+    &.drop rect { stroke: $shinydag-select; stroke-width: 3; stroke-dasharray: 5 4; }
+    &.dragging { opacity: 0.75; cursor: grabbing; }
+  }
+
+  .edge {
+    .line { fill: none; }
+    .halo { fill: none; stroke: transparent; stroke-width: 10; stroke-linecap: round; }
+    .hit { fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; pointer-events: stroke; }
+    &.selected .halo { stroke: rgba($shinydag-select, 0.35); }
+  }
+
+  .overlay {
+    pointer-events: none;
+    .target { fill: rgba($shinydag-select, 0.12); stroke: $shinydag-select; stroke-dasharray: 6 4; }
+    .target.invalid { fill: rgba($danger, 0.12); stroke: $danger; }
+    .rubber { stroke: $shinydag-select; stroke-width: 2; stroke-dasharray: 6 4; }
+  }
+}
+
+.shinydag-pad.mode-connect .node { cursor: crosshair; }
+
+.shinydag-pad-rename {
+  position: absolute;
+  text-align: center;
+  z-index: 5;
+}
+
+.shinydag-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: $font-size-sm;
+  color: $gray-700;
+
+  .chip {
+    display: inline-block;
+    width: 1.5em;
+    height: 1em;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+    border: 1.5px solid #c3c9cf;
+    border-radius: 4px;
+    background: $white;
+  }
+  .chip.exposure { background: mix($shinydag-exposure, $white, 14%); border-color: $shinydag-exposure; }
+  .chip.outcome { background: mix($shinydag-outcome, $white, 10%); border-color: $shinydag-outcome; }
+  .chip.adjusted { border: 2.5px solid $shinydag-adjusted; border-radius: 0; }
+  .chip.selected { border: 3px solid $shinydag-select; }
+}
+
+.shinydag-tikz {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  transition: opacity 0.15s;
+
+  &.is-busy { opacity: 0.55; }
+  svg { max-width: 100%; height: auto; }
+}
+
+.shinydag-tikz-message {
+  max-width: 34rem;
+  margin: 0;
+  p { margin: 0.35rem 0 0; }
+}
+
+// The hidden panels sit inside a card body that already has padding.
+.shinydag-inspector .tab-pane { padding: 0; }
+
+.shinydag-swatch {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.45em;
+  vertical-align: -0.2em;
+  border: 1px solid $border-color;
+  border-radius: 3px;
+}
+
+.shinydag-code textarea {
+  font-family: $font-family-monospace;
+  font-size: 0.82rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+.shinydag-diagnostics {
+  dt { font-weight: 600; }
+  dd { margin-bottom: 0.9rem; }
+  code { color: $body-color; }
+}

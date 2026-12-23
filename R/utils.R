@@ -18,3 +18,7 @@ str_and <- function(x) {
   }
   paste0(paste(x[-n], collapse = ", "), ", and ", x[n])
 }
+
+write_utf8 <- function(text, file) {
+  writeLines(enc2utf8(as.character(text)), file, useBytes = TRUE)
+}

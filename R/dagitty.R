@@ -67,17 +67,23 @@ dag_r_code <- function(dag) {
     c(
       "library(dagitty)",
       "library(ggdag)",
+      "library(ggplot2)",
       "",
       paste0("dag <- dagitty('", model, "')"),
       "",
       if (has_question) c(
         "# Minimal sufficient adjustment sets for the effect of the exposure on the outcome",
         "adjustmentSets(dag)",
-        "",
-        "ggdag_status(dag) + theme_dag()"
-      ) else {
-        "ggdag(dag) + theme_dag()"
-      },
+        ""
+      ),
+      "# dagitty measures y downward and ggplot2 upward, so the y axis is reversed",
+      "# to draw the DAG the way it was sketched.",
+      paste(
+        if (has_question) "ggdag_status(dag) +" else "ggdag(dag) +",
+        "theme_dag() +",
+        "scale_y_reverse(expand = expansion(c(0.2, 0.2)))",
+        sep = "\n  "
+      ),
       ""
     ),
     collapse = "\n"

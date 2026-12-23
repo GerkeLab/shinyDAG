@@ -64,6 +64,11 @@ node_names <- function(dag) {
   vapply(dag$nodes, function(n) n$name, character(1))
 }
 
+# Node ids named by node name, the shape select inputs want for `choices`.
+node_choices <- function(dag) {
+  stats::setNames(as.character(names(dag$nodes)), node_names(dag))
+}
+
 next_node_id <- function(dag) {
   used <- as.integer(sub("^n", "", names(dag$nodes)))
   paste0("n", max(0L, used) + 1L)

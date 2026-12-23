@@ -61,8 +61,8 @@ test_that("dag_r_code() produces a script that parses and rebuilds the DAG", {
   code <- dag_r_code(dag)
   expect_snapshot(cat(code))
   exprs <- parse(text = code)
-  model <- eval(exprs[[3]][[3]][[2]])
-  g <- dagitty::dagitty(model)
+  assignment <- Filter(function(e) is.call(e) && identical(e[[1]], as.name("<-")), exprs)[[1]]
+  g <- dagitty::dagitty(eval(assignment[[3]][[2]]))
   expect_setequal(names(g), c("E", "M", "Y", "Crohn's"))
   expect_identical(dagitty::exposures(g), "E")
   expect_identical(dagitty::outcomes(g), "Y")
