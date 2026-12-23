@@ -1,0 +1,107 @@
+# Decisions
+
+Choices made in the 2.0 overhaul that the code alone doesn't explain. Each entry says what was decided, why, and what it costs. Add new entries at the bottom. When a decision is reversed, say so in a new entry and leave the old one as it is.
+
+All entries below are dated 2026-12-23. Where an entry rests on something read in documentation and not tested, it says so.
+
+## 1. TikZ is typeset in the browser
+
+Decision: the preview and the SVG and PNG downloads come from a TeX engine compiled to WebAssembly (`isomorphic-tikzjax` 0.1.1) that runs in a web worker. R only writes the TikZ.
+
+Why: version 1 needed LaTeX, ImageMagick and poppler on the server. That is why it shipped as a Docker image, and a local install failed without the right LaTeX packages (issue #24). With the engine in the browser, the app needs no LaTeX and can run on a static host.
+
+Alternatives: `@rod2ik/tikzjax` 1.6.0 failed on `~`, `\$` and umlauts when tested with the labels shinyDAG produces. The texlyre-busytex build of BusyTeX, a full pdfLaTeX for the browser, is AGPL, and its README puts the download at 120 MB or more. That README was read, not tested.
+
+Cost: figures are set in Computer Modern, where version 1 used Helvetica. The engine sends `\$` to a font it doesn't ship, so `tikz.js` redefines `\textdollar`. In the test run, 42 of 46 label and style cases compiled unchanged. The other four all contained `\$` and compiled once `\textdollar` was redefined.
+
+## 2. The engine is loaded from a CDN
+
+Decision: `engine_config()` points at pinned jsDelivr URLs. No engine files are in the package.
+
+Why: the engine's DVI-to-SVG converter (`@prinsss/dvi2html`) is GPL-3 and this package is MIT. The engine and its fonts are also about 8 MB, which would trigger R CMD check's installed-size note at 5 MB.
+
+Cost: the preview needs an internet connection to fetch the engine. The rest of the app, including the `.tex` and R downloads, works without one. The licences named here are the ones each upstream package declares. Nobody with legal training has reviewed them.
+
+Open: whether the hosted site should carry its own copy of the engine, so that it doesn't depend on jsDelivr and npm staying up.
+
+## 3. Text in the figure is converted to outlines
+
+Decision: after the engine returns an SVG, `tikz.js` replaces every text element with glyph outlines, using opentype.js 1.3.4 (MIT, shipped in `inst/www/lib/`) and the BaKoMa TrueType fonts.
+
+Why: the engine's SVG refers to Computer Modern by font name. It displays correctly only where those web fonts are loaded, so a downloaded file would show the wrong glyphs in Word, PowerPoint, Inkscape or Illustrator.
+
+Cost: text in the SVG can't be selected or searched. The PDF from local LaTeX keeps selectable text.
+
+## 4. A custom sketch pad replaces plotly
+
+Decision: the pad is about 430 lines of JavaScript with no dependencies (`inst/www/pad.js`), drawing an SVG. R holds the DAG. The pad reports what the user did and redraws what R sends back.
+
+Why: measured against the webR package repository for R 4.6, plotly and its dependencies would add about 46 MB of package downloads to a first visit. The old pad also depended on how plotly reports dragged annotations, which is not a documented interface.
+
+Cost: the JavaScript is ours to maintain.
+
+## 5. Base R for data handling
+
+Decision: nodes and edges are plain lists edited by the `dag_*()` functions. The package does not import dplyr, tidyr or purrr.
+
+Why: tidyr pulls in stringi, which is 14 MB of browser download, and a tidyr API change is what broke version 1 (issue #30). The data are a handful of small lists.
+
+Cost: this departs from the tidyverse style used elsewhere. Adding dplyr and purrr back would cost about 4 MB.
+
+## 6. Form inputs report edits as events
+
+Decision: inputs inside `.shinydag-mirror` show DAG state. `app.js` stops Shiny from sending their values. It sends `input$edit` with the input's name, its value, and the item the Style inputs were showing. A refill from R is never sent back.
+
+Why: with ordinary two-way inputs, a value that R had filled in for one node could arrive back after another node was selected, and R then applied it to the wrong node. In testing this produced a rename aimed at the wrong node, refused only because the name was already taken. It gets likelier when R runs in the browser and is slower. The same mechanism could let rapid undo cut off the redo history. That part was reasoned through and not observed.
+
+Cost: these inputs don't behave like normal Shiny inputs. `input$exposure`, `input$node_name` and the rest are not usable on the server. The server refills an input only when it shows something the DAG doesn't hold, so an edit that matches the DAG can't start a refill loop. An earlier version of this code did loop.
+
+## 7. The static site turns on cross-origin isolation
+
+Decision: `dev/build-site.R` adds a script to the exported page that appends `coi=1` to the address.
+
+Why: dagitty calls its JavaScript engine through the V8 package. Under webR that works on the SharedArrayBuffer channel and fails on the PostMessage channel. Both were tested. Browsers allow SharedArrayBuffer only on a cross-origin isolated page. Static hosts such as GitHub Pages can't send the headers for that, and Shinylive's service worker adds them when the address carries `coi=1`.
+
+Cost: anything the page loads from another origin must allow cross-origin use. The engine and fonts on jsDelivr do.
+
+## 8. The static site carries an installed copy of the package
+
+Decision: the build installs shinyDAG into `lib/` inside the app folder, and the site's `app.R` loads it from there.
+
+Why: Shinylive bundles packages it can find as WebAssembly binaries, and shinyDAG isn't published anywhere it looks. The package has no compiled code, so a copy installed on any machine runs unchanged under WebAssembly. This avoids setting up R-universe or a WebAssembly build.
+
+Cost: `dev/site-app.R` has to name shinyDAG's dependencies itself, because Shinylive can't see inside the installed copy.
+
+## 9. PDF export is for local use only
+
+Decision: `run_app(pdf = NULL)` offers PDF downloads only in an interactive session with tinytex and `pdflatex` present. The static site and server deployments leave it off unless asked.
+
+Why: PDF export runs LaTeX on text the user typed. Shell escape is forced off and writes are confined to a temporary directory. Reads can't be confined: since TeX Live 2026 the `openin_any` setting does nothing, so a document can read any file the R process can. The first version of this code set `openin_any`, and a test showed it had no effect.
+
+Cost: visitors to the hosted site can't download a PDF. They get SVG, PNG and `.tex`.
+
+## 10. Saved DAGs are JSON, and bookmarks are gone
+
+Decision: File > Save writes JSON, File > Open reads it, and the browser keeps an autosave in local storage. Shiny's server-side bookmarks are removed.
+
+Why: server bookmarks need a server that stores state. JSON is readable and can be checked on the way in. `dag_from_json()` rebuilds a file through the same functions that edit a DAG, so a file can't put the app into a state the app itself couldn't reach.
+
+Cost: bookmark links made with version 1 no longer work. They pointed at the old server, which is gone.
+
+## 11. dagitty works on node ids
+
+Decision: `dag_diagnostics()` builds the dagitty model from internal ids (`n1`, `n2`) and maps the results back to names.
+
+Why: version 1 pasted node names into dagitty syntax and failed on quotes and other special characters. With ids, any name is safe.
+
+## 12. Adjustment sets respect what is already adjusted for
+
+Decision: as in version 1, the sets shown are the minimal sufficient sets that include the nodes the user has adjusted for. The panel says so whenever a node is adjusted.
+
+Why: this is how `dagitty::adjustmentSets()` treats adjusted nodes. Adjusting for a harmless extra node adds it to every set, and adjusting for a mediator leaves no valid set. Both were checked. It also keeps the behaviour version 1 users know. Without the label, the list reads as if it ignored the current adjustment.
+
+## 13. The exported R script reverses the y axis for ggdag
+
+Decision: `dag_r_code()` writes dagitty coordinates with y measured downward, and adds `scale_y_reverse()` to the ggdag plot.
+
+Why: dagitty measures y downward and ggplot2 measures it upward. Without the reversal, a test run drew the ggdag plot upside down relative to the sketch.
