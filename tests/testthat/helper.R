@@ -1,5 +1,5 @@
 example_dag <- function(slug) {
-  load_examples(test_path("..", "..", "inst", "examples"))[[slug]]$dag
+  load_examples()[[slug]]$dag
 }
 
 # E -> M -> Y with confounder C: the smallest DAG that exercises every code path.

@@ -10,8 +10,8 @@
 #' @param pdf Offer PDF downloads compiled by the LaTeX installation on this
 #'   machine? The default, `NULL`, turns this on in an interactive R session
 #'   when the tinytex package and `pdflatex` are both available. Leave it off
-#'   for an app that other people can reach, because it runs LaTeX on input
-#'   they control.
+#'   for an app that other people can reach: it runs LaTeX on input they
+#'   control, and LaTeX can read any file that the R process can.
 #' @param ... Options for [shiny::shinyApp()], such as `port` or
 #'   `launch.browser`.
 #'

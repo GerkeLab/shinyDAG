@@ -35,7 +35,7 @@ test_that("invalid content in a file is refused, not loaded", {
 })
 
 test_that("the bundled examples load with a title and description", {
-  examples <- load_examples(test_path("..", "..", "inst", "examples"))
+  examples <- load_examples()
   expect_named(examples, c("classic-confounding", "differential-loss-to-follow-up", "mediator-with-confounding", "selection-bias"))
   for (example in examples) {
     expect_true(nzchar(example$title))

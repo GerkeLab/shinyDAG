@@ -5,6 +5,11 @@ pad <- function(session, ...) {
   session$setInputs(pad_event = list(..., nonce = stats::runif(1)))
 }
 
+# A change to one of the form inputs, as app.js reports it.
+form <- function(session, name, value, item = "") {
+  session$setInputs(edit = list(name = name, value = value, item = item, nonce = stats::runif(1)))
+}
+
 # E -> Y with confounder C, built the way a user would build it.
 sketch_confounding <- function(session) {
   pad(session, type = "add", x = 1, y = 2)
@@ -80,44 +85,37 @@ test_that("undo and redo walk the history, and a new edit drops the redo branch"
   })
 })
 
-test_that("inputs that only echo the current state don't touch the history", {
-  shiny::testServer(app_server(), {
-    sketch_confounding(session)
-    session$setInputs(exposure = "n1", outcome = "n2", adjusted = NULL)
-    session$setInputs(undo = 1)
-    expect_identical(dag()$outcome, character())
-    at <- history$at
-    # what the browser sends back after the selects are refilled
-    session$setInputs(exposure = "n1", outcome = "", adjusted = NULL)
-    expect_identical(history$at, at)
-    session$setInputs(redo = 1)
-    expect_identical(dag()$outcome, "n2")
-  })
-})
-
 test_that("exposure, outcome and adjustment come from the selectors", {
   shiny::testServer(app_server(), {
     sketch_confounding(session)
-    session$setInputs(exposure = "n1", outcome = "n2")
+    form(session, "exposure", "n1")
+    form(session, "outcome", "n2")
     result <- diagnostics()
     expect_identical(result$adjustment_sets, list("C"))
     expect_identical(result$open_noncausal, "E <- C -> Y")
-    session$setInputs(adjusted = "n3")
+    form(session, "adjusted", list("n3"))
     expect_identical(diagnostics()$open_noncausal, character())
     expect_match(as.character(output$diagnostics$html), "Minimal sufficient adjustment sets", fixed = TRUE)
+    form(session, "adjusted", NULL)
+    expect_identical(dag()$adjusted, character())
 
     # the outcome can't also be the exposure
-    session$setInputs(exposure = "n2")
+    form(session, "exposure", "n2")
     expect_identical(dag()$outcome, character())
     expect_null(diagnostics())
+    form(session, "exposure", "")
+    expect_identical(dag()$exposure, character())
   })
 })
 
-test_that("the Style inputs edit the selected item", {
+test_that("the Style inputs edit the item they were showing", {
   shiny::testServer(app_server(), {
     sketch_confounding(session)
     pad(session, type = "select", kind = "edge", id = "n3_n2")
-    session$setInputs(edge_angle = -30, edge_color = "DarkRed", edge_lty = "dashed", edge_lwd = "thick")
+    form(session, "edge_angle", -30, "edge:n3_n2")
+    form(session, "edge_color", "DarkRed", "edge:n3_n2")
+    form(session, "edge_lty", "dashed", "edge:n3_n2")
+    form(session, "edge_lwd", "thick", "edge:n3_n2")
     expect_identical(
       dag()$edges$n3_n2[c("angle", "color", "lty", "lwd")],
       list(angle = -30L, color = "DarkRed", lty = "dashed", lwd = "thick")
@@ -125,28 +123,100 @@ test_that("the Style inputs edit the selected item", {
     expect_identical(dag()$edges$n1_n2$color, "Black")
 
     pad(session, type = "select", kind = "node", id = "n3")
-    session$setInputs(node_label = "$C_0$", node_fill = "Gold")
+    form(session, "node_label", "$C_0$", "node:n3")
+    form(session, "node_fill", "Gold", "node:n3")
     expect_identical(dag()$nodes$n3$label, "$C_0$")
     expect_identical(dag()$nodes$n3$color_fill, "Gold")
-    session$setInputs(node_name = "Confounder")
+    form(session, "node_name", "Confounder", "node:n3")
     expect_identical(dag()$nodes$n3$name, "Confounder")
     expect_identical(dag()$nodes$n3$label, "")
-
-    # an emptied colour picker is ignored instead of clearing the colour
-    session$setInputs(node_fill = "")
-    expect_identical(dag()$nodes$n3$color_fill, "Gold")
   })
 })
 
-test_that("a value typed for one item isn't applied to the next selection", {
+test_that("an edit goes to the item the inputs showed, even after the selection moved", {
   shiny::testServer(app_server(), {
     sketch_confounding(session)
     pad(session, type = "select", kind = "node", id = "n1")
     pad(session, type = "select", kind = "node", id = "n2")
-    # the browser now reports the fields it was refilled with for n2
-    session$setInputs(node_name = "Y", node_label = "Y", node_fill = "White")
-    expect_identical(unname(node_names(dag())), c("E", "Y", "C"))
+    # typed while the inputs still showed n1, delivered after n2 was selected
+    form(session, "node_fill", "Gold", "node:n1")
+    expect_identical(dag()$nodes$n1$color_fill, "Gold")
+    expect_identical(dag()$nodes$n2$color_fill, "White")
   })
+})
+
+test_that("edits that can't be used change nothing", {
+  shiny::testServer(app_server(), {
+    sketch_confounding(session)
+    before <- dag()
+    form(session, "node_fill", "", "node:n1")           # emptied colour picker
+    form(session, "node_fill", "Gold", "node:n99")      # the node is gone
+    form(session, "node_fill", "Gold", "")              # nothing was selected
+    form(session, "edge_angle", 30, "node:n1")          # wrong kind of item
+    form(session, "node_name", "", "node:n1")           # a name is required
+    form(session, "node_name", "Y", "node:n1")          # the name is taken
+    form(session, "padding", NA)
+    form(session, "exposure", "n99")
+    form(session, "not_an_input", "x")
+    expect_identical(dag(), before)
+  })
+})
+
+test_that("an edit that matches the DAG doesn't refill the inputs", {
+  shiny::testServer(app_server(), {
+    sketch_confounding(session)
+    form(session, "exposure", "n1")
+    before <- resync()
+    # what a refill would send back if the browser reported it
+    form(session, "exposure", "n1")
+    form(session, "outcome", "")
+    form(session, "adjusted", NULL)
+    form(session, "arrow", "stealth")
+    form(session, "padding", 0)
+    form(session, "node_name", "E", "node:n1")
+    form(session, "node_label", "E", "node:n1")
+    form(session, "edge_angle", 0, "edge:n1_n2")
+    expect_identical(resync(), before)
+
+    # ...but an input left showing something else is put back
+    form(session, "node_name", "  E  ", "node:n1")
+    expect_identical(resync(), before + 1L)
+    form(session, "node_label", "", "node:n1")
+    form(session, "node_fill", "", "node:n1")
+    form(session, "exposure", "n99")
+    expect_identical(resync(), before + 4L)
+  })
+})
+
+test_that("form_value() and same_form_value() describe what an input shows", {
+  dag <- dag_style_node(small_dag(), "n2", label = "$M$")
+  expect_identical(form_value(dag, "exposure"), "n1")
+  expect_identical(form_value(dag, "node_label", "node:n2"), "$M$")
+  expect_identical(form_value(dag, "node_label", "node:n1"), "E")
+  expect_identical(form_value(dag, "edge_angle", "edge:n4_n3"), 0L)
+  expect_null(form_value(dag, "node_name", "node:n99"))
+  expect_null(form_value(dag, "nonsense"))
+  expect_true(same_form_value("", character()))
+  expect_true(same_form_value(list("n4", "n2"), c("n2", "n4")))
+  expect_true(same_form_value(30, 30L))
+  expect_false(same_form_value("", "E"))
+  expect_false(same_form_value(NULL, "E"))
+})
+
+test_that("form_edit() maps each input to its edit", {
+  dag <- small_dag()
+  run <- function(...) form_edit(dag, ...)()
+  expect_identical(run("exposure", "n4")$exposure, "n4")
+  expect_identical(run("adjusted", c("n2", "n4"))$adjusted, c("n2", "n4"))
+  expect_identical(run("arrow", "hooks")$arrow, "hooks")
+  expect_identical(run("padding", 3)$padding, 3)
+  expect_identical(run("node_label", "$E$", "node:n1")$nodes$n1$label, "$E$")
+  # an emptied label goes back to following the name
+  labelled <- dag_style_node(dag, "n1", label = "$E$")
+  expect_identical(form_edit(labelled, "node_label", NULL, "node:n1")()$nodes$n1$label, "")
+  expect_identical(run("edge_lwd", "thick", "edge:n4_n3")$edges$n4_n3$lwd, "thick")
+  expect_null(form_edit(dag, "edge_lwd", "thick", "edge:n1_n9"))
+  expect_null(form_edit(dag, "font", NULL))
 })
 
 test_that("deleting the selection removes it and clears the selection", {
@@ -167,10 +237,10 @@ test_that("figure options, examples and New DAG replace state as one undoable st
   shiny::testServer(app_server(), {
     session$setInputs(`example_selection-bias` = 1)
     expect_identical(dag(), example_dag("selection-bias"))
-    session$setInputs(arrow = "hooks", font = "serif", padding = 6)
+    form(session, "arrow", "hooks")
+    form(session, "font", "serif")
+    form(session, "padding", 6)
     expect_identical(dag()[c("arrow", "font", "padding")], list(arrow = "hooks", font = "serif", padding = 6))
-    session$setInputs(padding = NA)
-    expect_identical(dag()$padding, 6)
 
     session$setInputs(new_dag = 1)
     expect_length(dag()$nodes, 0)

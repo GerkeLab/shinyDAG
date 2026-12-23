@@ -76,6 +76,14 @@
       });
     }
 
+    // Selecting shows at once, without waiting for R to send the state back,
+    // so a key pressed right after a click acts on what was clicked.
+    select(kind, id) {
+      this.state.selected = kind === "none" ? null : { type: kind, id };
+      this.emit(kind === "none" ? { type: "select", kind } : { type: "select", kind, id });
+      if (!this.drag) this.render();
+    }
+
     setState(state) {
       this.state = state;
       if (!this.drag) this.render();
@@ -246,9 +254,9 @@
         };
         this.svg.setPointerCapture(event.pointerId);
       } else if (edgeEl) {
-        this.emit({ type: "select", kind: "edge", id: edgeEl.dataset.edge });
+        this.select("edge", edgeEl.dataset.edge);
       } else {
-        this.emit({ type: "select", kind: "none" });
+        this.select("none");
       }
     }
 
@@ -303,9 +311,9 @@
           // Click a source, then click a target.
           this.emit({ type: "connect", from: source, to: drag.id });
         } else if (drag.kind === "connect" && source === drag.id) {
-          this.emit({ type: "select", kind: "none" });
+          this.select("none");
         } else {
-          this.emit({ type: "select", kind: "node", id: drag.id });
+          this.select("node", drag.id);
         }
       } else {
         const cell = this.cellAt(this.pointer(event));
@@ -354,7 +362,7 @@
       } else if ((key === "Delete" || key === "Backspace") && selected) {
         this.emit({ type: "delete" });
       } else if (key === "Escape") {
-        this.emit({ type: "select", kind: "none" });
+        this.select("none");
       } else if ((key === "Enter" || key === "F2") && selected && selected.type === "node") {
         this.startRename(selected.id);
       } else if (key.startsWith("Arrow") && selected && selected.type === "node") {

@@ -64,3 +64,15 @@ for (slug in names(meta)) {
     file.path("inst", "examples", paste0(slug, ".json"))
   )
 }
+
+# Thumbnails for the Examples page, typeset with the local LaTeX installation
+# and converted to SVG with poppler's pdftocairo.
+dir.create(file.path("inst", "www", "examples"), showWarnings = FALSE, recursive = TRUE)
+for (slug in names(meta)) {
+  dag <- load_examples(file.path("inst", "examples"))[[slug]]$dag
+  pdf <- tempfile(fileext = ".pdf")
+  compile_pdf(tikz_document(dag_tikz(dag), dag$font, padding = 2), pdf)
+  svg <- file.path("inst", "www", "examples", paste0(slug, ".svg"))
+  status <- system2("pdftocairo", c("-svg", shQuote(pdf), shQuote(svg)))
+  stopifnot(status == 0)
+}

@@ -10,8 +10,8 @@ run_app(pdf = NULL, ...)
 \item{pdf}{Offer PDF downloads compiled by the LaTeX installation on this
 machine? The default, \code{NULL}, turns this on in an interactive R session
 when the tinytex package and \code{pdflatex} are both available. Leave it off
-for an app that other people can reach, because it runs LaTeX on input
-they control.}
+for an app that other people can reach: it runs LaTeX on input they
+control, and LaTeX can read any file that the R process can.}
 
 \item{...}{Options for \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, such as \code{port} or
 \code{launch.browser}.}

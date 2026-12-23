@@ -157,6 +157,7 @@ question_card <- function() {
       # Otherwise the inputs stretch to fill the card and push the results down.
       fillable = FALSE,
       bslib::layout_columns(
+        class = "shinydag-mirror",
         col_widths = bslib::breakpoints(sm = 12, md = c(4, 4, 4)),
         shiny::selectInput("exposure", "Exposure", choices = c("None" = "")),
         shiny::selectInput("outcome", "Outcome", choices = c("None" = "")),
@@ -175,8 +176,13 @@ style_card <- function() {
     bslib::card_header("Style"),
     bslib::card_body(
       fillable = FALSE,
+      # The inputs in .shinydag-mirror show DAG state. See app.js for how
+      # their changes reach R as `input$edit`.
+      class = "shinydag-mirror",
       htmltools::div(
         class = "shinydag-inspector",
+        # Names the node or arrow the inputs below are showing.
+        htmltools::div(class = "d-none", shiny::textInput("inspector_item", NULL)),
         bslib::navset_hidden(
           id = "inspector",
           bslib::nav_panel_hidden(
@@ -271,7 +277,8 @@ examples_panel <- function(examples) {
         if (has_thumbnail) {
           htmltools::tags$img(
             src = paste0("shinydag/", thumbnail), alt = paste("Diagram:", example$title),
-            class = "d-block mx-auto mb-3", style = "max-width: 100%; height: 120px;"
+            class = "d-block mx-auto mb-3",
+            style = "width: 100%; height: 120px; object-fit: contain;"
           )
         },
         htmltools::tags$p(htmltools::HTML(example$description))
