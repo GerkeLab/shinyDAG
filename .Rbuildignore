@@ -8,3 +8,4 @@
 ^LICENSE\.md$
 ^shinydag\.Rproj$
 ^\.Rproj\.user$
+^site$
