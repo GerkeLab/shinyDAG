@@ -49,6 +49,9 @@ app_server <- function(pdf = FALSE) {
       if (item$id %in% known) item
     })
 
+    # Only active under shinytest2 (options(shiny.testmode = TRUE)).
+    shiny::exportTestValues(dag = dag(), history_at = history$at, selection = selection())
+
     # ---- Sketch pad -------------------------------------------------------
     add_node <- function(x, y) {
       id <- next_node_id(dag())

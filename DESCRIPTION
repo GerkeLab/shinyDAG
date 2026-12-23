@@ -18,6 +18,8 @@ Depends:
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 
+    chromote,
+    shinytest2,
     testthat (>= 3.0.0),
     tinytex,
     withr
