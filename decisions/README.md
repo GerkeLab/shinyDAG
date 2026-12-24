@@ -135,3 +135,25 @@ Decision: `site.yaml` is written for this repository, following the reusable `de
 Why: the reusable workflow exports an app directory as it stands. This site first installs the package into the app (entry 8) and adds the isolation redirect (entry 7), which `dev/build-site.R` does. A guard that skipped publishing when Pages looked off could also hide a real failure, so the job is left to fail with GitHub's own message.
 
 Cost: the action versions in `site.yaml` are ours to keep current. If commits reach the default branch before Pages is turned on, the deploy job fails until it is.
+
+## 17. The README had a cold read before release
+
+Date: 2026-12-24.
+
+Decision: a reviewer that had seen none of the working notes read the rendered README and checked its claims against public sources. Each finding was checked against its source before the README changed.
+
+Why: the README is the first thing a new user reads, and everyone who worked on the rewrite shared the same assumptions about it.
+
+What changed:
+
+- The worked example now follows the paper. Hernán et al. (2004) assume for simplicity that treatment has no effect, which is why the DAG has no arrow from E to D, and the square around C means the analysis is restricted to patients who did not drop out. The first draft said neither, and described L as symptoms only. The paper's L also covers CD4 count and viral load. All three points were read in the paragraph that introduces Figure 6a.
+- The adjustment sets are for the total effect, which is dagitty's default. The README says so, and so does the heading in the app.
+- The draft gave a formatted citation with three authors for the Zenodo DOI. The Zenodo record lists two creators, and its latest version is v0.1.0 from 2018. The README now names the three developers and gives the DOI without a formatted citation.
+- "The port changes at each start" was wrong. Shiny reuses its last port within an R session, so the port changes when R is restarted.
+- The TeX engine's licenses are named by component: LPPL for isomorphic-tikzjax, the BaKoMa license for its fonts, GPL for dvi2html.
+- TikZ is introduced where it first appears, and two web terms the reader didn't need were removed.
+
+Left as it was: the install line and the links to `NEWS.md` and this file work only once this branch is the default branch.
+
+Open: whether to archive version 2 on Zenodo with all three developers as creators, so the DOI matches the credit line.
+
