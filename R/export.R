@@ -1,5 +1,11 @@
+# TinyTeX is often installed without its programs being on the PATH. The
+# tinytex package finds it there anyway, so ask it as well.
 latex_available <- function() {
-  requireNamespace("tinytex", quietly = TRUE) && nzchar(Sys.which("pdflatex"))
+  if (!requireNamespace("tinytex", quietly = TRUE)) {
+    return(FALSE)
+  }
+  nzchar(Sys.which("pdflatex")) ||
+    nzchar(tryCatch(tinytex::tinytex_root(error = FALSE), error = function(e) ""))
 }
 
 # Compile a LaTeX document to PDF with the local LaTeX installation.

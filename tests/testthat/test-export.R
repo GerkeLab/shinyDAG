@@ -1,3 +1,27 @@
+test_that("latex_available() finds a TinyTeX that is not on the PATH", {
+  skip_on_cran()
+  skip_on_os("windows")
+  skip_if_not_installed("tinytex")
+
+  # the shape of a TinyTeX installation: bin/<platform>/tlmgr is a symlink
+  # into texmf-dist, and the LaTeX programs sit next to it
+  root <- file.path(withr::local_tempdir(), "TinyTeX")
+  bin <- file.path(root, "bin", "some-platform")
+  scripts <- file.path(root, "texmf-dist", "scripts", "texlive")
+  dir.create(bin, recursive = TRUE)
+  dir.create(scripts, recursive = TRUE)
+  writeLines("#!/bin/sh", file.path(scripts, "tlmgr.pl"))
+  Sys.chmod(file.path(scripts, "tlmgr.pl"), "755")
+  file.symlink(file.path(scripts, "tlmgr.pl"), file.path(bin, "tlmgr"))
+
+  withr::local_envvar(PATH = "")
+  withr::local_options(tinytex.tlmgr.path = file.path(bin, "tlmgr"))
+  expect_true(latex_available())
+
+  withr::local_options(tinytex.tlmgr.path = file.path(root, "nowhere", "tlmgr"))
+  expect_false(latex_available())
+})
+
 test_that("compile_pdf() makes a PDF and leaves nothing behind", {
   skip_on_cran()
   skip_if_not(latex_available(), "LaTeX is not installed")
