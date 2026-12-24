@@ -130,7 +130,7 @@ Cost: publishing now also depends on headless Chrome on the runner and on the ru
 
 Date: 2026-12-24.
 
-Decision: `site.yaml` is written for this repository, following the reusable `deploy-app` workflow from posit-dev/r-shinylive for its upload and deploy steps. It has no guard that skips the deploy job while GitHub Pages is turned off.
+Decision: `site.yaml` is written for this repository. Its upload and deploy steps follow the reusable `deploy-app` workflow from posit-dev/r-shinylive, and use the action versions in GitHub's own starter workflow for static Pages sites as of 2026-12-24 (`upload-pages-artifact@v3`, `deploy-pages@v5`). It has no guard that skips the deploy job while GitHub Pages is turned off.
 
 Why: the reusable workflow exports an app directory as it stands. This site first installs the package into the app (entry 8) and adds the isolation redirect (entry 7), which `dev/build-site.R` does. A guard that skipped publishing when Pages looked off could also hide a real failure, so the job is left to fail with GitHub's own message.
 
@@ -156,4 +156,16 @@ What changed:
 Left as it was: the install line and the links to `NEWS.md` and this file work only once this branch is the default branch.
 
 Open: whether to archive version 2 on Zenodo with all three developers as creators, so the DOI matches the credit line.
+
+## 18. The workflows were reviewed before their first run
+
+Date: 2026-12-24.
+
+Decision: because neither workflow can run until the branch is pushed, a second reviewer read both against the current source of each action they use, and the test suite was run against the package versions a runner will install.
+
+Why: this machine had older versions of 16 packages than CRAN, among them shiny (1.14.0 here, 1.16.1 on CRAN), chromote and tinytex. A runner installs the newest, and so does anyone installing shinyDAG for the first time. With the newer versions in a scratch library, all tests passed, the app looked the same pixel for pixel, and the site built and passed its browser check.
+
+What changed: every job got a `timeout-minutes` limit, since a hung headless Chrome would otherwise run for six hours, and `deploy-pages` moved from v4 to v5.
+
+Cost: none of this replaces a real run. Known weak points are the CTAN mirror during the TinyTeX job and Chrome startup on a runner. Shinylive also warns during the build when a local package is newer than its WebAssembly build (curl and V8 on 2026-12-24). The warning is harmless, because the site ships the WebAssembly versions.
 
