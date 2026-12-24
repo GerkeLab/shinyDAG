@@ -1,6 +1,5 @@
 ^\.claude$
 ^dev$
-^Figures$
 ^data-raw$
 ^decisions$
 ^LICENSE\.md$
@@ -8,3 +7,4 @@
 ^\.Rproj\.user$
 ^site$
 ^\.github$
+^\.zenodo\.json$

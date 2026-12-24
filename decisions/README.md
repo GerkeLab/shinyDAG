@@ -169,3 +169,13 @@ What changed: every job got a `timeout-minutes` limit, since a hung headless Chr
 
 Cost: none of this replaces a real run. Known weak points are the CTAN mirror during the TinyTeX job and Chrome startup on a runner. Shinylive also warns during the build when a local package is newer than its WebAssembly build (curl and V8 on 2026-12-24). The warning is harmless, because the site ships the WebAssembly versions.
 
+## 19. Zenodo takes its creators from `.zenodo.json`
+
+Date: 2026-12-24.
+
+Decision: a `.zenodo.json` file sets the title, the license and the three developers as creators for the Zenodo record that each GitHub release produces. The version 1 screenshots in `Figures/` are removed in the same commit, since the README no longer uses them.
+
+Why: without the file, Zenodo builds the creator list from GitHub's contributor statistics. The two records from 2018 list two creators, one of them by GitHub handle, and give the license as "other". The README credits three developers, and the package is MIT licensed.
+
+Cost: the file has names only. No affiliation or ORCID iD was confirmed for anyone, so none is given. They can be added to the file, or on the record at Zenodo. Version 1.0.0 was never archived on Zenodo, so the record goes from 0.1.0 straight to 2.0.0.
+

@@ -1,0 +1,10 @@
+{
+  "title": "shinyDAG: Draw and Analyze Causal Diagrams in a Shiny App",
+  "upload_type": "software",
+  "creators": [
+    {"name": "Creed, Jordan"},
+    {"name": "Aden-Buie, Garrick"},
+    {"name": "Gerke, Travis"}
+  ],
+  "license": "mit"
+}
