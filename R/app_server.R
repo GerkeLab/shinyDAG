@@ -442,9 +442,11 @@ diagnostics_ui <- function(dag, result) {
     class = "shinydag-diagnostics mb-0",
     htmltools::tags$dt(
       "Minimal sufficient adjustment sets",
-      if (length(dag$adjusted)) {
-        htmltools::span(class = "fw-normal text-body-secondary", "that include the nodes you adjusted for")
-      }
+      htmltools::span(
+        class = "fw-normal text-body-secondary",
+        "for the total effect",
+        if (length(dag$adjusted)) "that include your adjusted nodes"
+      )
     ),
     htmltools::tags$dd(sets_ui),
     htmltools::tags$dt("Open causal paths"),

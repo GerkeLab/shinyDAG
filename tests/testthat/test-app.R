@@ -96,6 +96,7 @@ test_that("exposure, outcome and adjustment come from the selectors", {
     form(session, "adjusted", list("n3"))
     expect_identical(diagnostics()$open_noncausal, character())
     expect_match(as.character(output$diagnostics$html), "Minimal sufficient adjustment sets", fixed = TRUE)
+    expect_match(as.character(output$diagnostics$html), "for the total effect", fixed = TRUE)
     form(session, "adjusted", NULL)
     expect_identical(dag()$adjusted, character())
 
