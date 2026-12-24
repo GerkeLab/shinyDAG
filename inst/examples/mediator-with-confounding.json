@@ -1,0 +1,87 @@
+{
+  "shinydag": 2,
+  "title": "Mediator with Confounding",
+  "description": "This shows a <em>mediator with confounding<\/em>, where the variable M mediates the effect of E on Y, which is confounded by the variable C.",
+  "arrow": "stealth",
+  "font": "sans",
+  "padding": 0,
+  "exposure": "n1",
+  "outcome": "n2",
+  "adjusted": [],
+  "nodes": [
+    {
+      "id": "n1",
+      "name": "E",
+      "x": 4,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n2",
+      "name": "Y",
+      "x": 8,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n3",
+      "name": "M",
+      "x": 6,
+      "y": 4,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    },
+    {
+      "id": "n4",
+      "name": "C",
+      "x": 4,
+      "y": 2,
+      "label": "",
+      "color_text": "Black",
+      "color_fill": "White",
+      "color_draw": "Black"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n4",
+      "to": "n2",
+      "angle": -15,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n4",
+      "to": "n1",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n1",
+      "to": "n3",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    },
+    {
+      "from": "n3",
+      "to": "n2",
+      "angle": 0,
+      "color": "Black",
+      "lty": "solid",
+      "lwd": "thin"
+    }
+  ]
+}

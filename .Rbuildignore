@@ -1,0 +1,10 @@
+^\.claude$
+^dev$
+^Figures$
+^data-raw$
+^decisions$
+^LICENSE\.md$
+^shinydag\.Rproj$
+^\.Rproj\.user$
+^site$
+^\.github$
