@@ -2,7 +2,7 @@
 
 Choices made in the 2.0 overhaul that the code alone doesn't explain. Each entry says what was decided, why, and what it costs. Add new entries at the bottom. When a decision is reversed, say so in a new entry and leave the old one as it is.
 
-All entries below are dated 2026-12-23. Where an entry rests on something read in documentation and not tested, it says so.
+Entries 1 to 13 are dated 2026-12-23, and later entries give their own date. Where an entry rests on something read in documentation and not tested, it says so.
 
 ## 1. TikZ is typeset in the browser
 
@@ -105,3 +105,33 @@ Why: this is how `dagitty::adjustmentSets()` treats adjusted nodes. Adjusting fo
 Decision: `dag_r_code()` writes dagitty coordinates with y measured downward, and adds `scale_y_reverse()` to the ggdag plot.
 
 Why: dagitty measures y downward and ggplot2 measures it upward. Without the reversal, a test run drew the ggdag plot upside down relative to the sketch.
+
+## 14. One check job tests PDF export against TinyTeX
+
+Date: 2026-12-24.
+
+Decision: in the R CMD check workflow, the Ubuntu job on the release version of R installs TinyTeX, so the PDF export tests run there. The other jobs have no LaTeX and skip those tests.
+
+Why: the README tells people without LaTeX to install TinyTeX. A fresh TinyTeX has no TikZ and no `standalone` class, so the first export depends on `tinytex::latexmk()` fetching them, and a missing `standalone.cls` is what broke local installs of version 1 (issue #24). The job starts from that same bare state on every run.
+
+Cost: the job needs CTAN to be reachable while the tests run. None of this was tried locally, because this machine has a full TeX Live and no TinyTeX. It is unverified until the workflow first runs on GitHub.
+
+## 15. The site is opened in a browser before it is published
+
+Date: 2026-12-24.
+
+Decision: the site workflow runs `dev/check-site.R` between building and publishing. The script serves the site under `/shinyDAG/`, as GitHub Pages will, opens it in headless Chrome with a fresh profile, loads an example and waits for the figure and the dagitty results. If a step fails, nothing is published.
+
+Why: a complete-looking `site/` folder says little about whether the app starts. On 2026-12-23 the same build ran in Chrome and showed a blank page in another browser that would not register the service worker. Until that day the site had only been opened in a browser that had already visited it, so a true first visit had never been tested.
+
+Cost: publishing now also depends on headless Chrome on the runner and on the runner reaching jsDelivr, since the figure needs the TeX engine. The script passes on this machine. Its behavior on a GitHub runner is unverified until the workflow first runs.
+
+## 16. The Pages workflow is our own, and it fails when Pages is off
+
+Date: 2026-12-24.
+
+Decision: `site.yaml` is written for this repository, following the reusable `deploy-app` workflow from posit-dev/r-shinylive for its upload and deploy steps. It has no guard that skips the deploy job while GitHub Pages is turned off.
+
+Why: the reusable workflow exports an app directory as it stands. This site first installs the package into the app (entry 8) and adds the isolation redirect (entry 7), which `dev/build-site.R` does. A guard that skipped publishing when Pages looked off could also hide a real failure, so the job is left to fail with GitHub's own message.
+
+Cost: the action versions in `site.yaml` are ours to keep current. If commits reach the default branch before Pages is turned on, the deploy job fails until it is.
