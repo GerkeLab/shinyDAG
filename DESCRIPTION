@@ -1,6 +1,6 @@
 Package: shinyDAG
 Title: Draw and Analyze Causal Diagrams in a Shiny App
-Version: 1.0.0.9000
+Version: 2.0.0
 Authors@R: c(
     person("Jordan", "Creed", role = "aut"),
     person("Garrick", "Aden-Buie", role = "aut"),
