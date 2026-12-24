@@ -16,7 +16,7 @@ dir.create(file.path(app, "lib"), recursive = TRUE)
 install.packages(
   ".",
   lib = file.path(app, "lib"), repos = NULL, type = "source", quiet = TRUE,
-  INSTALL_opts = c("--no-docs", "--no-html", "--no-test-load")
+  INSTALL_opts = c("--no-help", "--no-test-load")
 )
 stopifnot(file.copy(file.path("dev", "site-app.R"), file.path(app, "app.R")))
 
