@@ -10,6 +10,11 @@ test_that("the sketch pad and the form inputs work in a browser", {
     "Chrome is not installed"
   )
 
+  # Chrome leaves a scratch folder in the temp directory, which R CMD check
+  # reports as detritus on Linux. Inside this session's own temp folder it is
+  # removed when R exits.
+  withr::local_envvar(TMPDIR = tempdir())
+
   # The app starts in a separate R process, which has to load shinyDAG itself.
   app <- shinytest2::AppDriver$new(
     function() {
