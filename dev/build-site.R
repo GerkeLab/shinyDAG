@@ -34,7 +34,9 @@ isolate <- '<script>
   })();
 </script>'
 
+# Shinylive says nothing under Rscript unless `quiet` is turned off.
 shinylive::export(
   app, out,
+  quiet = FALSE,
   template_params = list(title = "shinyDAG", include_in_head = isolate)
 )
