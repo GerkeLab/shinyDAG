@@ -108,7 +108,7 @@ pad_state <- function(dag, selected = NULL, edit = NULL) {
   )
 }
 
-# Colour picker over the xcolor svgnames, each option shown in its own colour.
+# Color picker over the xcolor svgnames, each option shown in its own color.
 color_input <- function(id, label, selected = "Black") {
   choices <- stats::setNames(
     xcolors$color,

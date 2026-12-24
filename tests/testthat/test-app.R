@@ -149,7 +149,7 @@ test_that("edits that can't be used change nothing", {
   shiny::testServer(app_server(), {
     sketch_confounding(session)
     before <- dag()
-    form(session, "node_fill", "", "node:n1")           # emptied colour picker
+    form(session, "node_fill", "", "node:n1")           # emptied color picker
     form(session, "node_fill", "Gold", "node:n99")      # the node is gone
     form(session, "node_fill", "Gold", "")              # nothing was selected
     form(session, "edge_angle", 30, "node:n1")          # wrong kind of item
@@ -212,8 +212,8 @@ test_that("form_edit() maps each input to its edit", {
   expect_identical(run("padding", 3)$padding, 3)
   expect_identical(run("node_label", "$E$", "node:n1")$nodes$n1$label, "$E$")
   # an emptied label goes back to following the name
-  labelled <- dag_style_node(dag, "n1", label = "$E$")
-  expect_identical(form_edit(labelled, "node_label", NULL, "node:n1")()$nodes$n1$label, "")
+  labeled <- dag_style_node(dag, "n1", label = "$E$")
+  expect_identical(form_edit(labeled, "node_label", NULL, "node:n1")()$nodes$n1$label, "")
   expect_identical(run("edge_lwd", "thick", "edge:n4_n3")$edges$n4_n3$lwd, "thick")
   expect_null(form_edit(dag, "edge_lwd", "thick", "edge:n1_n9"))
   expect_null(form_edit(dag, "font", NULL))
@@ -301,7 +301,7 @@ test_that("diagnostics_ui() words each outcome", {
   adjusted <- dag_set_adjusted(dag, "n2")
   expect_match(html(adjusted, list(adjustment_sets = list(), open_causal = character(), open_noncausal = character())),
                "contains everything you adjusted for", fixed = TRUE)
-  expect_match(html(dag, simpleError("boom")), "could not analyse", fixed = TRUE)
+  expect_match(html(dag, simpleError("boom")), "could not analyze", fixed = TRUE)
 })
 
 test_that("run_app() returns an app whose UI builds", {

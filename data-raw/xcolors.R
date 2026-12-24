@@ -1,5 +1,5 @@
-# The 151 colour names of the xcolor package's `svgnames` option, with the hex
-# value and a readable text colour for showing each one as a swatch.
+# The 151 color names of the xcolor package's `svgnames` option, with the hex
+# value and a readable text color for showing each one as a swatch.
 # Source: svgnam.def from the xcolor package (r, g, b on a 0-1 scale).
 
 xcolors <- read.csv("data-raw/xcolors.csv", stringsAsFactors = FALSE)

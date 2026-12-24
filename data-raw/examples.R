@@ -21,7 +21,7 @@ meta <- list(
   )
 )
 
-# xcolor's svgnames are capitalised; 1.0 stored some colours in lower case.
+# xcolor's svgnames are capitalized; 1.0 stored some colors in lower case.
 fix_color <- function(x, default) {
   if (is.null(x) || !nzchar(x)) return(default)
   hit <- match(tolower(x), tolower(xcolors$color))

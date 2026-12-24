@@ -1,4 +1,4 @@
-// Page behaviours: how form edits reach R, autosave to the browser, and
+// Page behaviors: how form edits reach R, autosave to the browser, and
 // copy-to-clipboard.
 
 (function () {

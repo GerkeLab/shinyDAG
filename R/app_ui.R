@@ -217,7 +217,7 @@ style_card <- function() {
             ),
             bslib::layout_columns(
               col_widths = bslib::breakpoints(sm = 12, md = c(4, 4, 4)),
-              color_input("edge_color", "Colour", "Black"),
+              color_input("edge_color", "Color", "Black"),
               shiny::selectInput("edge_lty", "Line", choices = line_types),
               shiny::selectInput("edge_lwd", "Thickness", choices = line_widths, selected = "thin")
             )

@@ -299,7 +299,7 @@ dag_set_options <- function(dag, arrow = NULL, font = NULL, padding = NULL) {
 
 check_color <- function(x) {
   if (length(x) != 1 || !x %in% xcolors$color) {
-    dag_abort("Unknown colour: ", paste(x, collapse = ", "))
+    dag_abort("Unknown color: ", paste(x, collapse = ", "))
   }
   x
 }

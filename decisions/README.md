@@ -20,7 +20,7 @@ Decision: `engine_config()` points at pinned jsDelivr URLs. No engine files are 
 
 Why: the engine's DVI-to-SVG converter (`@prinsss/dvi2html`) is GPL-3 and this package is MIT. The engine and its fonts are also about 8 MB, which would trigger R CMD check's installed-size note at 5 MB.
 
-Cost: the preview needs an internet connection to fetch the engine. The rest of the app, including the `.tex` and R downloads, works without one. The licences named here are the ones each upstream package declares. Nobody with legal training has reviewed them.
+Cost: the preview needs an internet connection to fetch the engine. The rest of the app, including the `.tex` and R downloads, works without one. The licenses named here are the ones each upstream package declares. Nobody with legal training has reviewed them.
 
 Open: whether the hosted site should carry its own copy of the engine, so that it doesn't depend on jsDelivr and npm staying up.
 
@@ -98,7 +98,7 @@ Why: version 1 pasted node names into dagitty syntax and failed on quotes and ot
 
 Decision: as in version 1, the sets shown are the minimal sufficient sets that include the nodes the user has adjusted for. The panel says so whenever a node is adjusted.
 
-Why: this is how `dagitty::adjustmentSets()` treats adjusted nodes. Adjusting for a harmless extra node adds it to every set, and adjusting for a mediator leaves no valid set. Both were checked. It also keeps the behaviour version 1 users know. Without the label, the list reads as if it ignored the current adjustment.
+Why: this is how `dagitty::adjustmentSets()` treats adjusted nodes. Adjusting for a harmless extra node adds it to every set, and adjusting for a mediator leaves no valid set. Both were checked. It also keeps the behavior version 1 users know. Without the label, the list reads as if it ignored the current adjustment.
 
 ## 13. The exported R script reverses the y axis for ggdag
 

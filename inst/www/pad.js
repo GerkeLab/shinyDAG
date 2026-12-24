@@ -137,7 +137,7 @@
       return { start: this.clip(from, control), control, end: this.clip(to, control) };
     }
 
-    // Where the line from a node's centre toward `target` leaves the node box.
+    // Where the line from a node's center toward `target` leaves the node box.
     clip(box, target) {
       const vx = target.x - box.x;
       const vy = target.y - box.y;

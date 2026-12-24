@@ -39,7 +39,7 @@ test_that("names are required, unique, and reset a custom label when changed", {
 test_that("a label equal to the default is not stored as custom", {
   dag <- dag_add_node(dag_new(), 1, 1, "a_b")
   expect_identical(dag_style_node(dag, "n1", label = "a\\_b")$nodes$n1$label, "")
-  expect_error(dag_style_node(dag, "n1", color_fill = "NotAColour"), class = "shinydag_error")
+  expect_error(dag_style_node(dag, "n1", color_fill = "NotAColor"), class = "shinydag_error")
 })
 
 test_that("drawing an edge adds it, repeats remove it, the reverse flips it", {

@@ -419,7 +419,7 @@ diagnostics_ui <- function(dag, result) {
   if (inherits(result, "error")) {
     return(htmltools::div(
       class = "alert alert-warning mb-0",
-      "dagitty could not analyse this DAG:", conditionMessage(result)
+      "dagitty could not analyze this DAG:", conditionMessage(result)
     ))
   }
 
