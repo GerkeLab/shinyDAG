@@ -1,6 +1,4 @@
 ^\.claude$
-^\.travis\.yml$
-^Dockerfile$
 ^dev$
 ^Figures$
 ^data-raw$
