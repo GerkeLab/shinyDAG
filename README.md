@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/GerkeLab/shinyDAG/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/GerkeLab/shinyDAG/actions/workflows/R-CMD-check.yaml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.1288712.svg)](https://doi.org/10.5281/zenodo.1288712)
+[![DOI](man/figures/README-doi.svg)](https://doi.org/10.5281/zenodo.1288712)
 <!-- badges: end -->
 
 shinyDAG is a Shiny app for drawing directed acyclic graphs (DAGs). You sketch the graph with the mouse, and the app typesets it as a publication-quality figure with TikZ, the LaTeX drawing package. Choose an exposure, an outcome and the variables you adjust for, and it uses [dagitty](https://www.dagitty.net) to list the minimal sufficient adjustment sets and the paths that are still open.
